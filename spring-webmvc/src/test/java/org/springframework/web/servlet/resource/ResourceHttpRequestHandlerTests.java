@@ -664,6 +664,16 @@ class ResourceHttpRequestHandlerTests {
 			testInvalidPath("..%252F..%252Ftestsecret/secret.txt");
 			testInvalidPath("%2E%2E%252F%2E%2E%252Ftestsecret/secret.txt");
 			testInvalidPath("test/%252E%252E/%252E%252E/testsecret/secret.txt");
+
+			// protected directories in any letter case
+			testInvalidPath("WEB-INF/web.xml");
+			testInvalidPath("/web-inf/web.xml");
+			testInvalidPath("Web-Inf/web.xml");
+			testInvalidPath("/META-INF/MANIFEST.MF");
+			testInvalidPath("meta-inf/manifest.mf");
+			testInvalidPath("/Meta-Inf/MANIFEST.MF");
+			testInvalidPath("/%77eb-inf/web.xml");
+			testInvalidPath("%6Deta-inf/manifest.mf");
 		}
 
 		private void testInvalidPath(String requestPath) {
