@@ -656,7 +656,14 @@ class ResourceHttpRequestHandlerTests {
 			testInvalidPath("/../.." + secretPath);
 			testInvalidPath("/%2E%2E/testsecret/secret.txt");
 			testInvalidPath("/%2E%2E/testsecret/secret.txt");
-			testInvalidPath("%2F%2F%2E%2E%2F%2F%2E%2E" + secretPath);
+
+			// double encoded
+			testInvalidPath("/%252E%252E/testsecret/secret.txt");
+			testInvalidPath("%252e%252e/testsecret/secret.txt");
+			testInvalidPath("%252E%252E%252Ftestsecret%252Fsecret.txt");
+			testInvalidPath("..%252F..%252Ftestsecret/secret.txt");
+			testInvalidPath("%2E%2E%252F%2E%2E%252Ftestsecret/secret.txt");
+			testInvalidPath("test/%252E%252E/%252E%252E/testsecret/secret.txt");
 		}
 
 		private void testInvalidPath(String requestPath) {
@@ -703,6 +710,7 @@ class ResourceHttpRequestHandlerTests {
 			testResolvePathWithTraversal(location, "////../.." + secretPath);
 			testResolvePathWithTraversal(location, "/%2E%2E/testsecret/secret.txt");
 			testResolvePathWithTraversal(location, "%2F%2F%2E%2E%2F%2Ftestsecret/secret.txt");
+			testResolvePathWithTraversal(location, "%2F%2F%2E%2E%2F%2F%2E%2E" + secretPath);
 			testResolvePathWithTraversal(location, "/  " + secretPath);
 		}
 

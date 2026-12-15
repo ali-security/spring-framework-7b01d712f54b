@@ -670,7 +670,14 @@ class ResourceWebHandlerTests {
 			testInvalidPath("/../.." + secretPath, handler);
 			testInvalidPath("/%2E%2E/testsecret/secret.txt", handler);
 			testInvalidPath("/%2E%2E/testsecret/secret.txt", handler);
-			testInvalidPath("%2F%2F%2E%2E%2F%2F%2E%2E" + secretPath, handler);
+
+			// double encoded
+			testInvalidPath("/%252E%252E/testsecret/secret.txt", handler);
+			testInvalidPath("%252e%252e/testsecret/secret.txt", handler);
+			testInvalidPath("%252E%252E%252Ftestsecret%252Fsecret.txt", handler);
+			testInvalidPath("..%252F..%252Ftestsecret/secret.txt", handler);
+			testInvalidPath("%2E%2E%252F%2E%2E%252Ftestsecret/secret.txt", handler);
+			testInvalidPath("test/%252E%252E/%252E%252E/testsecret/secret.txt", handler);
 		}
 
 		private void testInvalidPath(String requestPath, ResourceWebHandler handler) {
@@ -705,12 +712,24 @@ class ResourceWebHandlerTests {
 			testResolvePathWithTraversal(method, "/url:" + secretPath);
 			testResolvePathWithTraversal(method, "////../.." + secretPath);
 			testResolvePathWithTraversal(method, "/%2E%2E/testsecret/secret.txt");
-			testResolvePathWithTraversal(method, "%2F%2F%2E%2E%2F%2Ftestsecret/secret.txt");
 			testResolvePathWithTraversal(method, "url:" + secretPath);
 
 			// The following tests fail with a MalformedURLException on Windows
 			// testResolvePathWithTraversal(location, "/" + secretPath);
 			// testResolvePathWithTraversal(location, "/  " + secretPath);
+		}
+
+		@Test
+		void resolveEncodedPathNormalizedWithinLocation() throws Exception {
+			Resource location = new UrlResource(getClass().getResource("./test/"));
+			this.handler.setLocations(List.of(location));
+			this.handler.afterPropertiesSet();
+			Resource secretResource = new UrlResource(getClass().getResource("testsecret/secret.txt"));
+			String secretPath = secretResource.getURL().getPath();
+
+			// Normalized to a path under the location, where the secret does not exist
+			testResolvePathWithTraversal(HttpMethod.GET, "%2F%2F%2E%2E%2F%2Ftestsecret/secret.txt");
+			testResolvePathWithTraversal(HttpMethod.GET, "%2F%2F%2E%2E%2F%2F%2E%2E" + secretPath);
 		}
 
 		static Stream<HttpMethod> httpMethods() {
